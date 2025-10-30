@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Analytics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --md-primary: #3f51b5;
+            --md-accent: #ff4081;
+            --md-text-primary: rgba(0, 0, 0, 0.87);
+            --md-text-secondary: rgba(0, 0, 0, 0.54);
+            --md-background: #fafafa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--md-background);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: var(--md-text-primary);
+        }
+
+        .error-container {
+            background: white;
+            padding: 48px 32px;
+            border-radius: 4px;
+            box-shadow: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .error-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            background-color: #ffebee;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-icon .material-icons {
+            font-size: 48px;
+            color: #c62828;
+        }
+
+        h1 {
+            font-size: 34px;
+            font-weight: 400;
+            margin-bottom: 16px;
+            color: var(--md-text-primary);
+            letter-spacing: 0.25px;
+        }
+
+        p {
+            font-size: 16px;
+            color: var(--md-text-secondary);
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+
+        .error-code {
+            background-color: #f5f5f5;
+            padding: 16px;
+            border-radius: 4px;
+            border-left: 4px solid var(--md-accent);
+            margin: 24px 0;
+            text-align: left;
+        }
+
+        .error-code code {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 14px;
+            color: var(--md-text-primary);
+            word-break: break-all;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.25px;
+            text-decoration: none;
+            transition: box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 36px;
+        }
+
+        .btn-primary {
+            background-color: var(--md-accent);
+            color: white;
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: #f50057;
+            box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--md-primary);
+            border: 1px solid rgba(0,0,0,0.23);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(63, 81, 181, 0.08);
+        }
+
+        @media (max-width: 600px) {
+            .error-container {
+                padding: 32px 24px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">
+            <span class="material-icons">error_outline</span>
+        </div>
+        
+        <h1>Oops! Something went wrong</h1>
+        
+        <p>We encountered an error while processing your request. This could be due to a temporary issue or invalid data.</p>
+        
+        {% if error_message %}
+        <div class="error-code">
+            <code>{{ error_message }}</code>
+        </div>
+        {% endif %}
+        
+        <div class="btn-group">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                <span class="material-icons" style="font-size: 18px;">home</span>
+                Go to Dashboard
+            </a>
+            <button onclick="history.back()" class="btn btn-secondary">
+                <span class="material-icons" style="font-size: 18px;">arrow_back</span>
+                Go Back
+            </button>
+        </div>
+    </div>
+</body>
+</html>

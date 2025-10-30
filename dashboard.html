@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Analytics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <style>
+        /* Material Design Color Palette */
+        :root {
+            --md-primary: #3f51b5;
+            --md-primary-dark: #303f9f;
+            --md-primary-light: #c5cae9;
+            --md-accent: #ff4081;
+            --md-accent-dark: #f50057;
+            --md-text-primary: rgba(0, 0, 0, 0.87);
+            --md-text-secondary: rgba(0, 0, 0, 0.54);
+            --md-divider: rgba(0, 0, 0, 0.12);
+            --md-background: #fafafa;
+            --md-surface: #ffffff;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--md-background);
+            color: var(--md-text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* Material Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .loading-overlay.active { display: flex; }
+        
+        .spinner {
+            border: 4px solid rgba(63, 81, 181, 0.2);
+            border-top: 4px solid var(--md-primary);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-overlay::after {
+            content: 'Loading Analytics...';
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Material App Bar */
+        .navbar {
+            background-color: var(--md-primary);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.14), 0 3px 4px rgba(0,0,0,0.12), 0 1px 5px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            min-height: 64px;
+        }
+
+        .navbar h1 {
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 0.15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar h1 .material-icons {
+            font-size: 28px;
+        }
+
+        /* Material Button */
+        .logout-btn {
+            background-color: transparent;
+            border: 1px solid rgba(255,255,255,0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(255,255,255,0.15);
+        }
+
+        .logout-btn:active {
+            background-color: rgba(255,255,255,0.25);
+        }
+
+        /* Material Container */
+        .container {
+            max-width: 1280px;
+            margin: 24px auto;
+            padding: 0 16px 24px;
+        }
+
+        /* Material Card */
+        .stat-card {
+            background-color: var(--md-surface);
+            padding: 16px;
+            border-radius: 4px;
+            box-shadow: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 4px 5px -2px rgba(0,0,0,0.2), 0 7px 10px 1px rgba(0,0,0,0.14), 0 2px 16px 1px rgba(0,0,0,0.12);
+        }
+        
+        .stat-card .value { 
+            font-size: 24px; 
+            font-weight: 400;
+            color: var(--md-primary);
+        }
+
+        /* Material Form Card */
+        .product-select-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            background-color: var(--md-surface);
+            padding: 20px 24px;
+            border-radius: 4px;
+            box-shadow: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
+        }
+
+        .product-select-form label {
+            font-weight: 500;
+            color: var(--md-text-secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.25px;
+        }
+
+        /* Material Input */
+        .product-select-form select {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.23);
+            font-size: 16px;
+            background-color: var(--md-surface);
+            color: var(--md-text-primary);
+            transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Roboto', sans-serif;
+            min-width: 200px;
+        }
+
+        .product-select-form select:hover {
+            border-color: var(--md-text-primary);
+        }
+
+        .product-select-form select:focus {
+            outline: none;
+            border-color: var(--md-primary);
+            border-width: 2px;
+            padding: 11px 15px;
+        }
+
+        /* Material Raised Button */
+        .product-select-form button {
+            background-color: var(--md-accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 24px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.25px;
+            transition: box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 2px 0 rgba(0,0,0,0.14), 0 3px 1px -2px rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.2);
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-select-form button:hover {
+            background-color: var(--md-accent-dark);
+            box-shadow: 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.2);
+        }
+
+        .product-select-form button:active {
+            box-shadow: 0 5px 5px -3px rgba(0,0,0,0.2), 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12);
+        }
+
+        /* Material Grid Layout */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* Material Card for Charts */
+        .chart-container {
+            background-color: var(--md-surface);
+            padding: 0;
+            border-radius: 4px;
+            box-shadow: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
+            min-height: 500px;
+            overflow: hidden;
+            transition: box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .chart-container:hover {
+            box-shadow: 0 4px 5px -2px rgba(0,0,0,0.2), 0 7px 10px 1px rgba(0,0,0,0.14), 0 2px 16px 1px rgba(0,0,0,0.12);
+        }
+
+        .chart-container .plotly-graph-div {
+            height: 100% !important;
+            width: 100% !important;
+            min-height: 500px;
+        }
+
+        /* Material Typography */
+        .section h2 {
+            color: var(--md-text-primary);
+            margin-bottom: 16px;
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 0px;
+        }
+
+        /* Material Info Card */
+        .insight-box {
+            background-color: #e8eaf6;
+            border-left: 4px solid var(--md-primary);
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-top: 8px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 1px 0 rgba(0,0,0,0.14), 0 2px 1px -1px rgba(0,0,0,0.12), 0 1px 3px 0 rgba(0,0,0,0.2);
+        }
+
+        .insight-box h3 {
+            color: var(--md-primary);
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.15px;
+        }
+
+        .insight-box p {
+            color: var(--md-text-primary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .insight-box strong {
+            color: var(--md-accent-dark);
+            font-weight: 500;
+        }
+
+        /* Material Table Wrapper */
+        .scrollable-table-wrapper {
+            max-height: 500px;
+            overflow: auto;
+            background-color: var(--md-surface);
+            border-radius: 4px;
+            box-shadow: 0 2px 1px -1px rgba(0,0,0,0.2), 0 1px 1px 0 rgba(0,0,0,0.14), 0 1px 3px 0 rgba(0,0,0,0.12);
+        }
+
+        .scrollable-table-wrapper::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .scrollable-table-wrapper::-webkit-scrollbar-track {
+            background: var(--md-background);
+        }
+
+        .scrollable-table-wrapper::-webkit-scrollbar-thumb {
+            background: var(--md-primary);
+            border-radius: 4px;
+        }
+
+        /* Material Data Table */
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .product-table th, .product-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--md-divider);
+        }
+
+        .product-table th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+            color: var(--md-text-secondary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .product-table tbody tr {
+            transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .product-table tbody tr:hover {
+            background-color: #f5f5f5;
+            cursor: pointer;
+        }
+
+        .product-table td {
+            color: var(--md-text-primary);
+            font-size: 14px;
+        }
+
+        /* Section styling */
+        .section {
+            margin-bottom: 24px;
+        }
+
+        /* Material Responsive */
+        @media (max-width: 960px) {
+            .navbar h1 { 
+                font-size: 18px; 
+            }
+            .navbar {
+                padding: 12px 16px;
+            }
+            .chart-grid { 
+                grid-template-columns: 1fr; 
+                gap: 16px;
+            }
+            .product-select-form { 
+                flex-direction: column; 
+                align-items: stretch; 
+            }
+            .container {
+                padding: 0 12px 16px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar h1 .material-icons {
+                font-size: 24px;
+            }
+            .logout-btn span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <nav class="navbar">
+        <h1>
+            <span class="material-icons">analytics</span>
+            E-Commerce Analytics Dashboard
+        </h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            <span class="material-icons" style="font-size: 18px;">logout</span>
+            <span>Logout</span>
+        </a>
+    </nav>
+
+    <div class="container">
+
+        <!-- Product Selection Form -->
+        <form class="product-select-form" method="POST" action="{{ url_for('dashboard') }}">
+            <label for="product_id">Select Product:</label>
+            <select name="product_id" id="product_id" onchange="showLoadingAndSubmit(this.form)">
+                <option value="all" {% if selected_product == 'all' %}selected{% endif %}>All Products (Overall EDA)</option>
+                {% for pid in product_list %}
+                    <option value="{{ pid }}" {% if selected_product == pid %}selected{% endif %}>Product ID: {{ pid }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" onclick="showLoadingAndSubmit(this.form); return false;">
+                <span class="material-icons" style="font-size: 18px; margin-right: 4px;">bar_chart</span>
+                Analyze
+            </button>
+        </form>
+
+        {% if selected_product %}
+        <div class="insight-box" style="margin-bottom: 2rem;">
+            <h3>Currently Viewing:</h3>
+            <p>You are viewing detailed EDA for product: <strong>{{ selected_product }}</strong></p>
+        </div>
+        {% endif %}
+
+        <div class="chart-grid">
+            <div class="chart-container" style="min-height: 540px;">
+                {{ kpi_plot|safe }}
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="chart-grid">
+            <div class="chart-container">
+                {{ country_plot|safe }}
+            </div>
+
+            <div class="chart-container">
+                {{ peak_hours_plot|safe }}
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                {{ monthly_plot|safe }}
+            </div>
+
+            <div class="chart-container">
+                {{ spending_plot|safe }}
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                {{ funnel_plot|safe }}
+            </div>
+
+            <div class="chart-container">
+                {{ tiers_plot|safe }}
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container">
+                {{ dow_plot|safe }}
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="chart-container" style="min-height: 650px;">
+                {{ returned_plot|safe }}
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="chart-container" style="min-height: 600px;">
+                {{ product_plot|safe }}
+            </div>
+        </div>
+
+        <!-- Product Table -->
+        <div class="section">
+            <h2>Top 50 Products by Revenue</h2>
+            <div class="scrollable-table-wrapper">
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>Stock Code</th>
+                            <th>Description</th>
+                            <th>Revenue</th>
+                            <th>Quantity Sold</th>
+                            <th>Num Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for index, row in analysis.top_products.head(50).iterrows() %}
+                        <tr>
+                            <td>{{ row['StockCode'] }}</td>
+                            <td>{{ row['Description'] }}</td>
+                            <td>${{ "%.2f"|format(row['revenue']) }}</td>
+                            <td>{{ "{:,.0f}".format(row['quantity_sold']) }}</td>
+                            <td>{{ "{:,.0f}".format(row['num_orders']) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+    <script>
+      // Show loading spinner and submit form
+      function showLoadingAndSubmit(form) {
+        document.getElementById('loadingOverlay').classList.add('active');
+        form.submit();
+      }
+
+      // Ensure charts resize with container and avoid overlap
+      function resizeAllPlots() {
+        const graphs = document.querySelectorAll('.plotly-graph-div');
+        graphs.forEach(function(g){
+          try { Plotly.Plots.resize(g); } catch(e) {}
+        });
+      }
+      window.addEventListener('resize', resizeAllPlots);
+      window.addEventListener('load', resizeAllPlots);
+      // Mutation observer to catch new plot renders
+      const observer = new MutationObserver(resizeAllPlots);
+      observer.observe(document.body, { childList: true, subtree: true });
+    </script>
+</body>
+</html>
